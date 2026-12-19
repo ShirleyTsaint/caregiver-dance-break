@@ -1,1 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caregiver Dance Break | 108 BPM Movement & Rhythm Prototype</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d0714;
+      color: #f4eef8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+    .header p {
+      font-size: 0.82rem;
+      color: #b89fd1;
+      margin-top: 4px;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #180f24;
+      border: 1px solid #35214d;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+      background: radial-gradient(circle at 50% 25%, #4a195e 0%, #1d0b2e 55%, #0c0514 100%);
+    }
+    .controls {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    label { font-size: 0.9rem; color: #cbb8dc; font-weight: 500; }
+    input[type="range"] { flex: 1; accent-color: #e066ff; cursor: pointer; }
+    select, button {
+      background: #28183b;
+      color: #fff;
+      border: 1px solid #4a2e6b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.active {
+      background: #b833e6;
+      border-color: #e066ff;
+      font-weight: 600;
+    }
+    .caption {
+      font-size: 0.78rem;
+      color: #9c86b0;
+      text-align: center;
+      margin-top: 12px;
+      max-width: 480px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Caregiver Dance Break 🪩</h1>
+    <p>Micro-movement, rhythm & stress-relief prototype</p>
+  </div>
+  <div class="card">
+    <canvas id="stage" width="480" height="360"></canvas>
+    <div class="controls">
+      <div class="row">
+        <label for="bpm">Tempo: <strong id="bpmVal">108</strong> BPM</label>
+        <input type="range" id="bpm" min="80" max="140" value="108" />
+      </div>
+      <div class="row">
+        <label for="move">Move</label>
+        <select id="move">
+          <option value="sway">Hip Sway</option>
+          <option value="bounce">Two-Step Bounce</option>
+          <option value="wave">Club Wave</option>
+        </select>
+        <button id="audioBtn">🔇 Unmute Synth</button>
+      </div>
+    </div>
+  </div>
+  <p class="caption">
+    Interactive HTML5 Canvas & Web Audio prototype exploring BPM-synced micro-breaks, somatic stress relief, and dance wellness for longevity.
+  </p>
 
+  <script>
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const bpmInput = document.getElementById("bpm");
+    const bpmVal = document.getElementById("bpmVal");
+    const moveSelect = document.getElementById("move");
+    const audioBtn = document.getElementById("audioBtn");
+
+    let bpm = 108;
+    let audioOn = false;
+    let audioCtx = null;
+    let nextNoteTime = 0;
+    let step = 0;
+
+    const confetti = Array.from({ length: 32 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 2 + Math.random() * 3,
+      speed: 0.4 + Math.random() * 0.9,
+      drift: Math.random() * Math.PI * 2
+    }));
+
+    bpmInput.addEventListener("input", (e) => {
+      bpm = Number(e.target.value);
+      bpmVal.textContent = bpm;
+    });
+
+    audioBtn.addEventListener("click", () => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      audioOn = !audioOn;
+      audioBtn.textContent = audioOn ? "🔊 Mute Synth" : "🔇 Unmute Synth";
+      audioBtn.classList.toggle("active", audioOn);
+      if (audioOn) nextNoteTime = audioCtx.currentTime;
+    });
+
+    function triggerSynthStep(time, s) {
+      if (!audioOn || !audioCtx) return;
+
+      if (s % 4 === 0) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(135, time);
+        osc.frequency.exponentialRampToValueAtTime(38, time + 0.14);
+        gain.gain.setValueAtTime(0.35, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(time);
+        osc.stop(time + 0.17);
+      }
+
+      if (s === 4 || s === 12) {
+        const bufferSize = audioCtx.sampleRate * 0.12;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.value = 900;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.18, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+        noise.connect(filter).connect(gain).connect(audioCtx.destination);
+        noise.start(time);
+      }
+
+      const bassNotes = { 0: 65.41, 3: 77.78, 6: 87.31, 10: 98.00, 14: 77.78 };
+      if (bassNotes[s]) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(bassNotes[s], time);
+        gain.gain.setValueAtTime(0.25, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.24);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(time);
+        osc.stop(time + 0.25);
+      }
+
+      if (s === 0 || s === 8) {
+        const freqs = s === 0 ? [261.63, 311.13, 392.00, 466.16] : [233.08, 293.66, 349.23, 415.30];
+        freqs.forEach((f) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, time);
+          gain.gain.setValueAtTime(0.045, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.45);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(time);
+          osc.stop(time + 0.46);
+        });
+      }
+    }
+
+    function scheduler() {
+      if (audioOn && audioCtx) {
+        const sixteenth = 60 / bpm / 4;
+        while (nextNoteTime < audioCtx.currentTime + 0.1) {
+          triggerSynthStep(nextNoteTime, step);
+          nextNoteTime += sixteenth;
+          step = (step + 1) % 16;
+        }
+      }
+      requestAnimationFrame(scheduler);
+    }
+    scheduler();
+
+    function draw(now) {
+      const beatPhase = (now / 1000) * (bpm / 60) * Math.PI;
+      const sway = Math.sin(beatPhase);
+      const bounce = Math.abs(Math.sin(beatPhase));
+      const move = moveSelect.value;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = "#ff66d9";
+      ctx.beginPath();
+      ctx.moveTo(240, 45);
+      ctx.lineTo(70 + sway * 35, 360);
+      ctx.lineTo(210 + sway * 35, 360);
+      ctx.fill();
+
+      ctx.fillStyle = "#66e0ff";
+      ctx.beginPath();
+      ctx.moveTo(240, 45);
+      ctx.lineTo(270 - sway * 35, 360);
+      ctx.lineTo(410 - sway * 35, 360);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = "#aaa";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(240, 0);
+      ctx.lineTo(240, 26);
+      ctx.stroke();
+
+      const ballGrad = ctx.createRadialGradient(234, 40, 4, 240, 46, 20);
+      ballGrad.addColorStop(0, "#ffffff");
+      ballGrad.addColorStop(1, "#7c6b94");
+      ctx.fillStyle = ballGrad;
+      ctx.beginPath();
+      ctx.arc(240, 46, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      confetti.forEach((c) => {
+        c.y += c.speed;
+        c.x += Math.sin(now * 0.002 + c.drift) * 0.4;
+        if (c.y > canvas.height) c.y = -5;
+        ctx.fillStyle = "rgba(255, 215, 102, 0.75)";
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const hipX = 240 + (move === "sway" ? sway * 24 : sway * 12);
+      const hipY = 225 - bounce * 12;
+      const shoulderX = 240 - sway * 8;
+      const shoulderY = 160 - bounce * 10;
+
+      ctx.save();
+      ctx.strokeStyle = "#ffffff";
+      ctx.shadowColor = "#ff4dff";
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      ctx.beginPath();
+      ctx.arc(shoulderX + sway * 5, shoulderY - 28, 18, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(shoulderX, shoulderY);
+      ctx.quadraticCurveTo(hipX + sway * 8, (shoulderY + hipY) / 2, hipX, hipY);
+      ctx.stroke();
+
+      const armWave = move === "wave" ? Math.cos(beatPhase) * 24 : sway * 18;
+      ctx.beginPath();
+      ctx.moveTo(shoulderX, shoulderY + 6);
+      ctx.lineTo(shoulderX - 36, shoulderY + 26 + armWave);
+      ctx.lineTo(shoulderX - 54, shoulderY + 2 - armWave);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(shoulderX, shoulderY + 6);
+      ctx.lineTo(shoulderX + 36, shoulderY + 22 - armWave);
+      ctx.lineTo(shoulderX + 52, shoulderY - 12 + armWave);
+      ctx.stroke();
+
+      const stepLift = move === "bounce" ? bounce * 14 : Math.max(0, sway) * 12;
+      ctx.beginPath();
+      ctx.moveTo(hipX, hipY);
+      ctx.lineTo(212 + sway * 8, 275);
+
+      ctx.lineTo(205, 325);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(hipX, hipY);
+      ctx.lineTo(268 + sway * 8, 270 - stepLift);
+      ctx.lineTo(275, 325 - stepLift);
+      ctx.stroke();
+
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
