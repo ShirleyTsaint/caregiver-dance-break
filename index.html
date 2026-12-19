@@ -17,21 +17,9 @@
       min-height: 100vh;
       padding: 20px;
     }
-    .header {
-      text-align: center;
-      margin-bottom: 14px;
-    }
-    .header h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-    }
-    .header p {
-      font-size: 0.82rem;
-      color: #b89fd1;
-      margin-top: 4px;
-    }
+    .header { text-align: center; margin-bottom: 14px; }
+    .header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; color: #ffffff; }
+    .header p { font-size: 0.82rem; color: #b89fd1; margin-top: 4px; }
     .card {
       width: 100%;
       max-width: 480px;
@@ -47,18 +35,8 @@
       height: 360px;
       background: radial-gradient(circle at 50% 22%, #591c73 0%, #1d0b2e 55%, #0c0514 100%);
     }
-    .controls {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
+    .controls { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     label { font-size: 0.9rem; color: #cbb8dc; font-weight: 500; }
     input[type="range"] { flex: 1; accent-color: #e066ff; cursor: pointer; }
     select, button {
@@ -70,11 +48,7 @@
       font-size: 0.9rem;
       cursor: pointer;
     }
-    button.active {
-      background: #b833e6;
-      border-color: #e066ff;
-      font-weight: 600;
-    }
+    button.active { background: #b833e6; border-color: #e066ff; font-weight: 600; }
     .caption {
       font-size: 0.78rem;
       color: #9c86b0;
@@ -140,9 +114,7 @@
     });
 
     audioBtn.addEventListener("click", () => {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
       audioOn = !audioOn;
       audioBtn.textContent = audioOn ? "🔊 Mute Synth" : "🔇 Unmute Synth";
@@ -225,7 +197,6 @@
     scheduler();
 
     function drawDiscoBall(cx, cy, radius, now) {
-      // Hanging cord
       ctx.strokeStyle = "#d9c8eb";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -233,7 +204,6 @@
       ctx.lineTo(cx, cy - radius);
       ctx.stroke();
 
-      // Ambient outer aura
       const aura = ctx.createRadialGradient(cx, cy, radius * 0.5, cx, cy, radius * 2.1);
       aura.addColorStop(0, "rgba(255, 220, 255, 0.35)");
       aura.addColorStop(0.5, "rgba(217, 102, 255, 0.14)");
@@ -243,13 +213,11 @@
       ctx.arc(cx, cy, radius * 2.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // Clip to sphere
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.clip();
 
-      // Metallic silver base sphere
       const baseGrad = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.35, 2, cx, cy, radius);
       baseGrad.addColorStop(0, "#ffffff");
       baseGrad.addColorStop(0.45, "#b8b2c4");
@@ -258,7 +226,6 @@
       ctx.fillStyle = baseGrad;
       ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
-      // Spinning mirror facets
       const rows = 10;
       const cols = 18;
       const spin = (now * 0.0006) * (bpm / 108);
@@ -274,7 +241,6 @@
         for (let c = 0; c < cols; c++) {
           const lon1 = (c / cols) * Math.PI * 2 + spin;
           const lon2 = ((c + 1) / cols) * Math.PI * 2 + spin;
-
           if (Math.sin(lon1) < -0.15 && Math.sin(lon2) < -0.15) continue;
 
           const x1 = cx + Math.cos(lon1) * r1;
@@ -283,15 +249,10 @@
           const x4 = cx + Math.cos(lon1) * r2;
 
           const shimmer = Math.sin(lon1 * 3 + r * 1.7 + now * 0.004);
-          if (shimmer > 0.65) {
-            ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-          } else if (shimmer > 0.15) {
-            ctx.fillStyle = "rgba(235, 210, 255, 0.55)";
-          } else if (shimmer > -0.35) {
-            ctx.fillStyle = "rgba(155, 130, 185, 0.35)";
-          } else {
-            ctx.fillStyle = "rgba(65, 50, 88, 0.45)";
-          }
+          if (shimmer > 0.65) ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+          else if (shimmer > 0.15) ctx.fillStyle = "rgba(235, 210, 255, 0.55)";
+          else if (shimmer > -0.35) ctx.fillStyle = "rgba(155, 130, 185, 0.35)";
+          else ctx.fillStyle = "rgba(65, 50, 88, 0.45)";
 
           ctx.beginPath();
           ctx.moveTo(x1, y1);
@@ -302,21 +263,21 @@
           ctx.fill();
 
           ctx.strokeStyle = "rgba(35, 22, 52, 0.45)";
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
 
-ctx.lineWidth = 0.7;
-ctx.stroke();
-}
-}
-ctx.restore();
-// Rim highlight
-ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
-ctx.lineWidth = 1.2;
-ctx.beginPath();
-ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-ctx.stroke();
-// Starburst specular glint
-const glintX = cx - radius * 0.36;
-const glintY = cy - radius * 0.32;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const glintX = cx - radius * 0.36;
+      const glintY = cy - radius * 0.32;
+
 const pulse = 0.8 + Math.sin(now * 0.008) * 0.25;
 ctx.save();
 ctx.translate(glintX, glintY);
@@ -341,7 +302,6 @@ const sway = Math.sin(beatPhase);
 const bounce = Math.abs(Math.sin(beatPhase));
 const move = moveSelect.value;
 ctx.clearRect(0, 0, canvas.width, canvas.height);
-// Spotlight beams
 ctx.save();
 ctx.globalAlpha = 0.14;
 ctx.fillStyle = "#ff66d9";
@@ -357,9 +317,7 @@ ctx.lineTo(265 - sway * 35, 360);
 ctx.lineTo(415 - sway * 35, 360);
 ctx.fill();
 ctx.restore();
-// Faceted spinning mirror disco ball
 drawDiscoBall(240, 48, 25, now);
-// Golden confetti
 confetti.forEach((c) => {
 c.y += c.speed;
 c.x += Math.sin(now * 0.002 + c.drift) * 0.4;
@@ -369,7 +327,6 @@ ctx.beginPath();
 ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
 ctx.fill();
 });
-// Stick figure coordinates
 const hipX = 240 + (move === "sway" ? sway * 24 : sway * 12);
 const hipY = 228 - bounce * 12;
 const shoulderX = 240 - sway * 8;
@@ -414,4 +371,6 @@ ctx.restore();
 requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
-
+</script>
+</body>
+</html>
